@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Busan Summer Trip</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #F0F4F8; /* 釜山夏日海風延伸底色 */
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 隱藏滾動條但保持滾動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen">
+
+    <div id="app" class="w-full max-w-md bg-[#F0F4F8] min-h-screen shadow-2xl relative flex flex-col justify-between overflow-x-hidden">
+        
+        <div class="pb-24">
+            
+            <div class="relative h-64 bg-gradient-to-b from-[#A5CAD2] to-[#7FA9B8] flex items-center justify-center overflow-hidden">
+                <div class="absolute inset-0 opacity-20">
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute bottom-0 w-full h-1/2 text-white fill-current">
+                        <path d="M0,50 C30,60 70,40 100,50 L100,100 L0,100 Z"></path>
+                    </svg>
+                </div>
+                
+                <div class="text-center z-10 text-white mt-[-20px]">
+                    <span class="text-xs tracking-widest bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm">BUSAN SUMMER</span>
+                    <h1 class="text-3xl font-light tracking-wide mt-2">釜山．夏日微風</h1>
+                    <p class="text-xs opacity-80 mt-1">2026.07.12 - 07.15</p>
+                </div>
+                
+                <div class="absolute bottom-0 left-0 right-0 h-8 bg-[#F0F4F8] rounded-t-[32px]"></div>
+            </div>
+
+            <div class="px-5 -mt-4 relative z-20">
+                
+                <div class="flex space-x-3 overflow-x-auto no-scrollbar py-2 mb-4">
+                    <button 
+                        v-for="day in days" 
+                        :key="day.id"
+                        @click="currentDay = day.id"
+                        :class="currentDay === day.id ? 'bg-[#4B778D] text-white shadow-md' : 'bg-white text-[#708090]'"
+                        class="px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300 ease-out"
+                    >
+                        {{ day.name }}
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-3 shadow-sm border border-[#E1E8ED] mb-5">
+                    <div class="flex justify-between items-center mb-2 px-1">
+                        <span class="text-xs font-medium text-[#708090]"><i class="fa-solid fa-map-location-dot mr-1 text-[#A5CAD2]"></i> 今日路線預覽</span>
+                        <span class="text-[11px] text-gray-400">點擊景點可直接導航</span>
+                    </div>
+                    <div class="w-full h-40 rounded-xl overflow-hidden bg-gray-100 relative">
+                        <iframe 
+                            :src="days[currentDay - 1].mapUrl" 
+                            class="w-full h-full border-0" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                </div>
+
+                <div class="relative pl-4 border-l-2 border-[#D2E2E6] ml-2 space-y-6">
+                    <div 
+                        v-for="(spot, index) in days[currentDay - 1].spots" 
+                        :key="index"
+                        class="relative transition-all duration-300"
+                    >
+                        <div class="absolute -left-[23px] top-1 w-3.5 h-3.5 rounded-full border-2 border-white bg-[#7FA9B8] shadow-sm"></div>
+                        
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#E1E8ED] hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span class="text-xs font-semibold text-[#7FA9B8] tracking-wider">{{ spot.time }}</span>
+                                    <h3 class="text-base font-medium text-[#334155] mt-0.5">{{ spot.title }}</h3>
+                                    <p class="text-xs text-gray-400 mt-1 flex items-center">
+                                        <i class="fa-solid fa-location-dot mr-1"></i> {{ spot.address }}
+                                    </p>
+                                </div>
+                                <a 
+                                    :href="'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(spot.title + ' ' + spot.address)" 
+                                    target="_blank"
+                                    class="bg-[#F0F6F8] hover:bg-[#D2E2E6] text-[#4B778D] w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-sm"
+                                >
+                                    <i class="fa-solid fa-location-arrow text-sm"></i>
+                                </a>
+                            </div>
+                            
+                            <p class="text-xs text-gray-500 bg-[#F8FAFC] p-2.5 rounded-lg mt-3 border-l-2 border-[#4B778D]/30">
+                                {{ spot.note }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="absolute bottom-0 left-0 right-0 h-20 bg-white/80 backdrop-blur-md border-t border-gray-100 px-6 flex justify-around items-center z-30">
+            <button class="flex flex-col items-center text-[#4B778D]">
+                <i class="fa-solid fa-compass text-xl"></i>
+                <span class="text-[10px] mt-1 font-medium">行程探險</span>
+            </button>
+            <button @click="openGeneralNav" class="flex flex-col items-center text-gray-400 hover:text-[#4B778D] transition-colors">
+                <i class="fa-solid fa-route text-xl"></i>
+                <span class="text-[10px] mt-1 font-medium">一鍵導航</span>
+            </button>
+            <button class="flex flex-col items-center text-gray-400 hover:text-[#4B778D] transition-colors">
+                <i class="fa-solid fa-heart text-xl"></i>
+                <span class="text-[10px] mt-1 font-medium">收藏景點</span>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const { createApp, ref } = Vue;
+
+        createApp({
+            setup() {
+                const currentDay = ref(1);
+                
+                // 模擬釜山行程數據與 Google Maps 內嵌網址
+                const days = ref([
+                    {
+                        id: 1,
+                        name: 'DAY 1 海雲台藍線',
+                        // 使用 Google Maps Embed API 公開景點或路線（此處以海雲台為範例）
+                        mapUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3263.1522771890334!2d129.1554553!3d35.1590216!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x35688d5e054a8e87%3A0x6bfe78248ef7dbcd!2sHaeundae%20Beach!5e0!3m2!1sen!2shk!4v1700000000000!5m2!1sen!2shk',
+                        spots: [
+                            { time: '10:00', title: '海雲台藍線公園 (膠囊列車)', address: '釜山廣域市海雲台區青沙浦路116', note: '一定要提前預約黃昏或早上的膠囊列車，文青拍照聖地！' },
+                            { time: '13:30', title: '尾浦家 (미포집)', address: '釜山廣域市海雲台區月迎路62號街3', note: '招牌生醬海鮮盆，配上海景超讚。' },
+                            { time: '16:00', title: '青沙浦踏石觀景臺', address: '釜山廣域市海雲台區中洞山3-9', note: '透明玻璃步道，可以感受踩在海浪上的清涼感。' }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        name: 'DAY 2 廣安里浪漫',
+                        mapUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3263.6661134020963!2d129.1162446!3d35.1531664!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x35689361717f9e87%3A0x66f60a699c2bfb15!2sGwangalli%20Beach!5e0!3m2!1sen!2shk!4v1700000000001!5m2!1sen!2shk',
+                        spots: [
+                            { time: '11:00', title: '白淺灘文化村', address: '釜山廣域市影島區白淺灘路257', note: '被譽為釜山的聖托里尼，沿著海岸線散步的純白韓系村落。' },
+                            { time: '15:30', title: '廣安里 ☕️ Cafe Clutter', address: '釜山廣域市水營區廣安海邊路', note: '找一家面朝廣安大橋的文青咖啡廳，來杯冰美式。' },
+                            { time: '20:00', title: '廣安里無人機燈光秀', address: '廣安里海水浴場沙灘', note: '每週六晚上的震撼無人機表演，夏夜必看。' }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        name: 'DAY 3 甘川與經典',
+                        mapUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3264.887265882672!2d129.0073248!3d35.0974721!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3568f6022e379059%3A0x685ea731427d7a8d!2sGamcheon%20Culture%20Village!5e0!3m2!1sen!2shk!4v1700000000002!5m2!1sen!2shk',
+                        spots: [
+                            { time: '09:30', title: '甘川洞文化村', address: '釜山廣域市沙下區甘內2路203', note: '尋找小王子與狐狸合照，彩色房子依山而建。' },
+                            { time: '13:00', title: '富平罐頭市場', address: '釜山廣域市中區富平洞2街16-2', note: '品嚐釜山特色魚糕、堅果糖餅。' }
+                        ]
+                    }
+                ]);
+
+                // 底部「一鍵導航」功能：開啟目前天數所有景點的串聯路線
+                const openGeneralNav = () => {
+                    const currentSpots = days.value[currentDay.value - 1].spots;
+                    if (currentSpots.length > 0) {
+                        const origin = currentSpots[0].title;
+                        const destination = currentSpots[currentSpots.length - 1].title;
+                        const waypoints = currentSpots.slice(1, -1).map(s => s.title).join('|');
+                        
+                        let url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`;
+                        if (waypoints) {
+                            url += `&waypoints=${encodeURIComponent(waypoints)}`;
+                        }
+                        window.open(url, '_blank');
+                    }
+                };
+
+                return {
+                    currentDay,
+                    days,
+                    openGeneralNav
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
+
+
